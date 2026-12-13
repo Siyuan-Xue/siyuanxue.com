@@ -59,6 +59,7 @@ const variants = [
  { root: 'dist/zh', lang: 'zh-CN', origin: 'https://xuesiyuan.com', other: 'https://siyuanxue.com', title: '薛思远', homeLabel: '首页' },
 ];
 const entryGallerySlugs = ['imathbook', 'leda-agent', 'pixeldone', 'b-spline-policy', 'bnds-life', 'yuheng', 'walking-with-light', 'finding-li-bai', 'family', 'volleyball'];
+const yuhengPublicPage = 'https://dl.acm.org/doi/10.1145/3862739.3863206';
 async function htmlFiles(root: string): Promise<string[]> { const result: string[] = []; for (const file of await readdir(root, { withFileTypes: true })) { if (file.name === 'zh' || file.name === '_astro') continue; const path = join(root, file.name); if (file.isDirectory()) result.push(...await htmlFiles(path)); else if (path.endsWith('.html')) result.push(path); } return result; }
 for (const v of variants) {
  test(`${v.lang}: legacy redirect forwards the explicit in-memory hint even if storage cannot write`, async () => {
@@ -488,15 +489,25 @@ for (const v of variants) {
   expect(headings).toEqual(BLOG_ENABLED ? [...galleryHeadings, v.lang === 'en' ? 'Blog' : '博客'] : galleryHeadings);
   for (const meta of document.querySelectorAll('.bullet-list_meta')) expect(meta.textContent).not.toMatch(/(?:19|20)\d{2}/);
   for (const section of sections.slice(1, 4)) {
-   expect(section.querySelectorAll('a[href^="http"],a[target="_blank"]')).toHaveLength(0);
+   const external = [...section.querySelectorAll('a[href^="http"],a[target="_blank"]')];
+   const research = section.querySelector('h2')?.textContent === (v.lang === 'en' ? 'Research' : '研究');
+   if (research) {
+    expect(external).toHaveLength(1);
+    expect(external[0].getAttribute('href')).toBe(yuhengPublicPage);
+    expect(external[0].getAttribute('target')).toBe('_blank');
+    expect(external[0].getAttribute('rel')).toBe('noopener noreferrer');
+    expect(external[0].classList.contains('bullet-list_link')).toBe(true);
+    expect(external[0].textContent).toBe(v.lang === 'en' ? 'Yuheng · multimodal metaphor detection' : '语衡 · 多模态隐喻检测');
+    expect(external[0].closest('li')?.querySelector('.bullet-list_meta')).toBeNull();
+   } else expect(external).toHaveLength(0);
    expect(section.querySelectorAll('a[href="/wip/"]')).toHaveLength(0);
    for (const item of section.querySelectorAll('.bullet-list_item')) {
     const link = item.querySelector('a');
-    if (link) expect(link.getAttribute('href')).toMatch(/^\/gallery\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/);
-    else expect(item.textContent).toContain(v.lang === 'en' ? 'In preparation' : '整理中');
+    if (!link) expect(item.textContent).toContain(v.lang === 'en' ? 'In preparation' : '整理中');
+    else if (link.getAttribute('href') !== yuhengPublicPage) expect(link.getAttribute('href')).toMatch(/^\/gallery\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/);
    }
   }
-  expect(sections.slice(1, 4).flatMap(section => [...section.querySelectorAll('.bullet-list_link')].map(link => link.getAttribute('href')))).toEqual(entryGallerySlugs.map(slug => `/gallery/${slug}/`));
+  expect(sections.slice(1, 4).flatMap(section => [...section.querySelectorAll('.bullet-list_link')].map(link => link.getAttribute('href')))).toEqual(entryGallerySlugs.map(slug => slug === 'yuheng' ? yuhengPublicPage : `/gallery/${slug}/`));
   if (!BLOG_ENABLED) return;
   const blogLinks = [...sections[4].querySelectorAll('.bullet-list_link')].map(link => link.getAttribute('href')!);
   expect(new Set(blogLinks).size).toBe(blogLinks.length);
@@ -590,8 +601,13 @@ for (const v of variants) {
    const article = document.querySelector('article[data-gallery-page]')!;
    expect(article).not.toBeNull();
    expect(article.querySelector('h1')?.textContent).toBe(source.title);
-   expect(home.querySelectorAll(`a[href="${href}"]`)).toHaveLength(1);
-   expect(home.querySelector(`a[href="${href}"]`)?.textContent).toBe(source.title);
+   if (slug === 'yuheng') {
+    expect(home.querySelectorAll(`a[href="${href}"]`)).toHaveLength(0);
+    expect(home.querySelector(`a[href="${yuhengPublicPage}"]`)?.textContent).toBe(source.title);
+   } else {
+    expect(home.querySelectorAll(`a[href="${href}"]`)).toHaveLength(1);
+    expect(home.querySelector(`a[href="${href}"]`)?.textContent).toBe(source.title);
+   }
    const robots = document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '';
    if (source.preview) {
     expect(robots).toContain('noindex');
