@@ -85,6 +85,15 @@ test('published placeholder galleries are reachable from their existing homepage
  expect(items.map(item => item.href)).toEqual(['/gallery/sample/']);
  expect(items[0].title).toBe(data.title);
 });
+test('a placeholder gallery yields the homepage entry to a live external public page', () => {
+ const href = 'https://dl.acm.org/doi/10.1145/3862739.3863206';
+ const sources = [{ title: bi('Old title', '旧标题'), href, gallerySlug: 'yuheng', external: true, venue: bi('NLPCC', 'NLPCC'), year: 2026 }];
+ const items = galleryHomeItems(sources, [{ slug: 'yuheng', entry: entry('yuheng/en', { preview: true, category: 'research', title: 'Yuheng · multimodal metaphor detection', homeMeta: undefined }) }], 'research', 'en');
+ expect(items).toEqual([{ title: 'Yuheng · multimodal metaphor detection', href, meta: undefined, external: true }]);
+ const finished = galleryHomeItems(sources, [{ slug: 'yuheng', entry: entry('yuheng/en', { preview: false, category: 'research' }) }], 'research', 'en');
+ expect(finished.map(item => item.href)).toEqual(['/gallery/yuheng/']);
+ expect(finished[0].external).toBe(false);
+});
 
 const video = { src: { src: '/media/movie.mp4', kind: 'video' as const, format: 'mp4' as const, bytes: 100, sha256: 'a'.repeat(64) }, poster: data.images[0].src, label: '1×', caption: 'Normal-speed simulation result', duration: 10, uploadDate: '2026-10-11' };
 test('gallery accepts optional native videos and a results summary while requiring a poster and valid metadata', () => {

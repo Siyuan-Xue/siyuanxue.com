@@ -55,9 +55,16 @@ export function galleryHomeItems<T extends { data: GalleryData }>(sources: LinkI
  const bySlug = new Map(available.map(item => [item.slug, item]));
  const seen = new Set<string>();
  const published = ({ slug, entry }: { slug: string; entry: T }): GalleryHomeItem => ({ title: entry.data.title, href: `/gallery/${slug}/`, meta: entry.data.homeMeta, external: false });
+ const publicPage = (source: LinkItem) => source.external === true && source.href !== WIP_HREF && /^https?:\/\//.test(source.href);
  const result = sources.flatMap<GalleryHomeItem>(source => {
   const gallery = source.gallerySlug ? bySlug.get(source.gallerySlug) : undefined;
-  if (gallery) { if (seen.has(gallery.slug)) return []; seen.add(gallery.slug); return [published(gallery)]; }
+  if (gallery) {
+   if (seen.has(gallery.slug)) return [];
+   seen.add(gallery.slug);
+   // A placeholder gallery does not replace a live public page. Finished galleries still do.
+   if (gallery.entry.data.preview && publicPage(source)) return [{ title: gallery.entry.data.title, href: source.href, meta: gallery.entry.data.homeMeta, external: true }];
+   return [published(gallery)];
+  }
   return [{ title: source.title[language], href: WIP_HREF, venue: source.venue?.[language], external: false }];
  });
  for (const gallery of available) if (!seen.has(gallery.slug)) { result.push(published(gallery)); seen.add(gallery.slug); }
