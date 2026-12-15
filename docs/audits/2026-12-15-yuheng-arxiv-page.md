@@ -21,7 +21,7 @@
 | 图集正文、角色、占位图、`preview`、sitemap | 不适用；占位图集仍不索引 |
 | 媒体、身份资料、域名、CI、Nginx | 不适用 |
 | 2026-12-13 ACM 审计 | 保留为当时记录，不改写 |
-| 生产发布 | 待处理；推送 `main` 后由现有 Actions 发布。本记录在发布完成前不代表已经上线 |
+| 生产发布 | 已上线。[Actions 49505093187](https://github.com/Siyuan-Xue/siyuanxue.com/actions/runs/49505093187) 成功发布 `c2bc40e5cfd97dcb670ccbfe35e668311effc423`（verify、deploy、IndexNow 成功，rollback skipped）。两域名 `/__health` 均为该 SHA |
 
 ## 本次验证
 
@@ -29,6 +29,15 @@
 - `bun run test`：229 pass / 0 fail。
 - `bun run build`（含 `test:output`）：双语构建成功；51 pass / 0 fail，8288 次断言。英文首页研究条目为 `Yuheng · multimodal metaphor detection`，中文为 `语衡 · 多模态隐喻检测`，`href` 均为 `https://arxiv.org/abs/2612.20836`，`target="_blank"`，`rel="noopener noreferrer"`。两语言图集相关资料各有一条对应标签的同一链接。产物中不再出现 ACM 地址。
 - `bun run test:gallery`：1 pass / 0 fail，352 次断言。
+
+## 线上验收
+
+2026-12-15 公网读取，两域名 `/__health` 均为 `c2bc40e5cfd97dcb670ccbfe35e668311effc423`。
+
+- `https://siyuanxue.com/`：研究条目为 `<a href="https://arxiv.org/abs/2612.20836" class="bullet-list_link" target="_blank" rel="noopener noreferrer">Yuheng · multimodal metaphor detection</a>`。ACM 地址出现 0 次。
+- `https://xuesiyuan.com/`：同一 `href` 与 `target="_blank"`，文字为 `语衡 · 多模态隐喻检测`。ACM 地址出现 0 次。
+- `https://siyuanxue.com/gallery/yuheng/`：资料链接为 `arXiv paper`，指向同一 arXiv 地址。ACM 地址出现 0 次。
+- `https://xuesiyuan.com/gallery/yuheng/`：资料链接为 `arXiv 论文`，指向同一 arXiv 地址。ACM 地址出现 0 次。
 
 ## 恢复
 
