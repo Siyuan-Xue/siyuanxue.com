@@ -59,7 +59,7 @@ const variants = [
  { root: 'dist/zh', lang: 'zh-CN', origin: 'https://xuesiyuan.com', other: 'https://siyuanxue.com', title: '薛思远', homeLabel: '首页' },
 ];
 const entryGallerySlugs = ['imathbook', 'leda-agent', 'pixeldone', 'b-spline-policy', 'bnds-life', 'yuheng', 'walking-with-light', 'finding-li-bai', 'family', 'volleyball'];
-const yuhengPublicPage = 'https://dl.acm.org/doi/10.1145/3862739.3863206';
+const yuhengPublicPage = 'https://arxiv.org/abs/2612.20836';
 async function htmlFiles(root: string): Promise<string[]> { const result: string[] = []; for (const file of await readdir(root, { withFileTypes: true })) { if (file.name === 'zh' || file.name === '_astro') continue; const path = join(root, file.name); if (file.isDirectory()) result.push(...await htmlFiles(path)); else if (path.endsWith('.html')) result.push(path); } return result; }
 for (const v of variants) {
  test(`${v.lang}: legacy redirect forwards the explicit in-memory hint even if storage cannot write`, async () => {

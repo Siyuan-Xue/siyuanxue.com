@@ -86,7 +86,7 @@ test('published placeholder galleries are reachable from their existing homepage
  expect(items[0].title).toBe(data.title);
 });
 test('a placeholder gallery yields the homepage entry to a live external public page', () => {
- const href = 'https://dl.acm.org/doi/10.1145/3862739.3863206';
+ const href = 'https://arxiv.org/abs/2612.20836';
  const sources = [{ title: bi('Old title', '旧标题'), href, gallerySlug: 'yuheng', external: true, venue: bi('NLPCC', 'NLPCC'), year: 2026 }];
  const items = galleryHomeItems(sources, [{ slug: 'yuheng', entry: entry('yuheng/en', { preview: true, category: 'research', title: 'Yuheng · multimodal metaphor detection', homeMeta: undefined }) }], 'research', 'en');
  expect(items).toEqual([{ title: 'Yuheng · multimodal metaphor detection', href, meta: undefined, external: true }]);

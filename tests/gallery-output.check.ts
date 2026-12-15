@@ -186,7 +186,7 @@ test('published bilingual gallery survives a real Astro build with crawlable con
    expect(contextGallery.querySelector('.gallery-period')?.textContent).toBe('Gallery background');
    expect(contextGallery.querySelector('.gallery-period')?.textContent).not.toContain('Homepage context');
    expect(home.querySelector('a[href="/gallery/yuheng/"]')).toBeNull();
-   const yuhengLink = home.querySelector('a[href="https://dl.acm.org/doi/10.1145/3862739.3863206"]')!;
+   const yuhengLink = home.querySelector('a[href="https://arxiv.org/abs/2612.20836"]')!;
    expect(yuhengLink.getAttribute('target')).toBe('_blank');
    expect(yuhengLink.getAttribute('rel')).toBe('noopener noreferrer');
    expect(yuhengLink.closest('li')?.querySelector('.bullet-list_meta')).toBeNull();

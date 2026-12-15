@@ -153,7 +153,7 @@ export const site = {
 		{
 			gallerySlug: 'yuheng',
 			title: bi('Yuheng · multimodal metaphor detection', '语衡 · 多模态隐喻检测'),
-			href: 'https://dl.acm.org/doi/10.1145/3862739.3863206',
+			href: 'https://arxiv.org/abs/2612.20836',
 			venue: bi('NLPCC', 'NLPCC'),
 			year: 2026,
 			external: true,
